@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. TEXTILE — NR Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#000810;--blue:#00aaff;--cyan:#00eeff;--gold:#ffbe00;
+  --green:#00ff99;--red:#ff2244;--text:#7ec8e8;--text2:#3a6a88;
+  --bright:#cceeff;--dim:rgba(0,170,255,0.18);--dim2:rgba(0,170,255,0.08);
+  --mono:'Share Tech Mono',monospace;--orb:'Orbitron',sans-serif;--raj:'Rajdhani',sans-serif;
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--raj);min-height:100vh;overflow-x:hidden;}
+
+/* BG EFFECTS */
+#bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,150,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,150,255,0.04) 1px,transparent 1px);
+  background-size:50px 50px;animation:gridMove 50s linear infinite;}
+@keyframes gridMove{to{background-position:50px 50px;}}
+#bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 50% at 15% 15%,rgba(0,80,160,0.2) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 60% at 85% 85%,rgba(0,40,120,0.15) 0%,transparent 60%);}
+#scanlines{position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,150,255,0.007) 3px,rgba(0,150,255,0.007) 4px);}
+#vignette{position:fixed;inset:0;z-index:9997;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,8,0.7) 100%);}
+
+/* FLOATING RINGS */
+.fring{position:fixed;border-radius:50%;border:1px solid rgba(0,180,255,0.06);pointer-events:none;z-index:1;}
+#r1{width:600px;height:600px;top:-250px;left:-250px;animation:ringSpin 35s linear infinite;}
+#r1::after{content:'';position:absolute;top:50%;left:-4px;width:8px;height:8px;background:var(--cyan);border-radius:50%;transform:translateY(-50%);box-shadow:0 0 12px var(--cyan);opacity:0.5;}
+#r2{width:800px;height:800px;bottom:-350px;right:-350px;border-color:rgba(255,190,0,0.04);animation:ringSpin 55s linear infinite reverse;}
+#r2::after{content:'';position:absolute;top:-4px;left:50%;width:6px;height:6px;background:var(--gold);border-radius:50%;transform:translateX(-50%);box-shadow:0 0 10px var(--gold);opacity:0.4;}
+@keyframes ringSpin{to{transform:rotate(360deg);}}
+
+/* MAIN */
+#app{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:16px 20px 80px;}
+
+/* ── TOPBAR ── */
+#topbar{display:flex;align-items:center;justify-content:space-between;height:64px;margin-bottom:18px;position:relative;}
+#topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan) 20%,var(--blue) 50%,var(--cyan) 80%,transparent);
+  box-shadow:0 0 12px rgba(0,238,255,0.3);}
+
+/* ARC REACTOR */
+.arc-wrap{display:flex;align-items:center;gap:14px;}
+.arc{width:44px;height:44px;position:relative;flex-shrink:0;}
+.arc-ring1{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(0,238,255,0.5);animation:spin1 8s linear infinite;}
+.arc-ring1::before{content:'';position:absolute;top:-3px;left:50%;width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px var(--cyan);transform:translateX(-50%);}
+.arc-ring2{position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(0,200,255,0.35);animation:spin1 5s linear infinite reverse;}
+.arc-ring2::before{content:'';position:absolute;top:-3px;left:50%;width:5px;height:5px;background:var(--gold);border-radius:50%;box-shadow:0 0 8px var(--gold);transform:translateX(-50%);}
+.arc-core{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--cyan) 35%,rgba(0,100,200,0.5) 70%,transparent 100%);
+  box-shadow:0 0 20px var(--cyan),0 0 40px rgba(0,238,255,0.3);animation:corePulse 2s ease-in-out infinite;}
+@keyframes spin1{to{transform:rotate(360deg);}}
+@keyframes corePulse{0%,100%{box-shadow:0 0 14px var(--cyan),0 0 28px rgba(0,238,255,0.25)}50%{box-shadow:0 0 28px var(--cyan),0 0 55px rgba(0,238,255,0.5)}}
+.logo-name{font-family:var(--orb);font-size:22px;font-weight:900;color:var(--bright);letter-spacing:.06em;}
+.logo-name span{color:var(--cyan);}
+.logo-sub{font-family:var(--mono);font-size:8px;color:var(--text2);letter-spacing:.2em;margin-top:3px;}
+
+/* MODE TABS */
+.tabs{display:flex;gap:3px;}
+.tab{font-family:var(--orb);font-size:9px;letter-spacing:.14em;padding:10px 20px;
+  background:transparent;border:1px solid rgba(0,170,255,0.2);color:var(--text2);
+  cursor:pointer;transition:all .2s;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);}
+.tab:hover{color:var(--cyan);border-color:rgba(0,238,255,0.35);}
+.tab.on{background:var(--cyan);color:#000810;border-color:var(--cyan);font-weight:700;box-shadow:0 0 20px rgba(0,238,255,0.4);}
+
+/* CLOCK */
+.hdr-r{text-align:right;}
+.clock{font-family:var(--mono);font-size:11px;color:var(--blue);}
+.sys-on{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:.15em;margin-top:4px;justify-content:flex-end;}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.8s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* ── PANEL ── */
+.panel{position:relative;background:rgba(0,12,30,0.82);border:1px solid rgba(0,170,255,0.2);
+  padding:20px 22px;margin-bottom:14px;backdrop-filter:blur(6px);}
+.panel::before{content:'';position:absolute;top:-1px;left:-1px;width:20px;height:20px;
+  border-top:2px solid var(--cyan);border-left:2px solid var(--cyan);box-shadow:-2px -2px 10px rgba(0,238,255,0.25);}
+.panel::after{content:'';position:absolute;bottom:-1px;right:-1px;width:20px;height:20px;
+  border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan);box-shadow:2px 2px 10px rgba(0,238,255,0.25);}
+.panel-corner-tr{position:absolute;top:-1px;right:-1px;width:20px;height:20px;border-top:2px solid rgba(0,238,255,0.45);border-right:2px solid rgba(0,238,255,0.45);}
+.panel-corner-bl{position:absolute;bottom:-1px;left:-1px;width:20px;height:20px;border-bottom:2px solid rgba(0,238,255,0.45);border-left:2px solid rgba(0,238,255,0.45);}
+.ptitle{font-family:var(--orb);font-size:9px;letter-spacing:.24em;color:var(--cyan);
+  margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(0,170,255,0.15);display:flex;align-items:center;gap:10px;}
+.ptitle::before{content:'◈';color:var(--blue);}
+.ptag{font-family:var(--mono);font-size:7px;color:var(--text2);margin-left:auto;border:1px solid rgba(0,170,255,0.2);padding:2px 7px;letter-spacing:.1em;}
+
+/* ── API KEY ── */
+.api-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.hud-input{flex:1;min-width:220px;background:rgba(0,100,200,0.06);border:1px solid rgba(0,170,255,0.25);
+  padding:11px 14px;font-family:var(--mono);font-size:12px;color:var(--bright);outline:none;transition:border-color .2s;}
+.hud-input:focus{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,238,255,0.15);}
+.hud-input::placeholder{color:var(--text2);}
+.btn{font-family:var(--orb);font-size:9px;letter-spacing:.16em;padding:11px 20px;cursor:pointer;
+  transition:all .2s;white-space:nowrap;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);}
+.btn-ghost{background:rgba(0,238,255,0.08);color:var(--cyan);border:1px solid rgba(0,238,255,0.35);}
+.btn-ghost:hover{background:rgba(0,238,255,0.18);box-shadow:0 0 16px rgba(0,238,255,0.2);}
+.btn-solid{background:var(--cyan);color:#000810;border:none;font-weight:700;}
+.btn-solid:hover{background:#33f5ff;box-shadow:0 0 22px rgba(0,238,255,0.45);}
+.btn-solid:disabled{opacity:.3;cursor:not-allowed;}
+.btn-gold{background:transparent;color:var(--gold);border:1px solid rgba(255,190,0,0.4);}
+.btn-gold:hover{background:rgba(255,190,0,0.1);box-shadow:0 0 16px rgba(255,190,0,0.2);}
+.api-stat{font-family:var(--mono);font-size:9px;margin-top:6px;}
+.api-hint{font-family:var(--mono);font-size:7px;color:var(--text2);margin-top:5px;letter-spacing:.06em;}
+
+/* ── DEV CARD ── */
+.dev-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.dev-name{font-family:var(--orb);font-size:16px;font-weight:700;color:var(--bright);}
+.dev-role{font-family:var(--raj);font-size:12px;color:var(--cyan);margin-top:3px;}
+.dev-co{font-family:var(--mono);font-size:9px;color:var(--text2);margin-top:2px;}
+.dev-link{font-family:var(--mono);font-size:9px;color:var(--blue);text-decoration:none;border:1px solid rgba(0,170,255,0.2);padding:7px 14px;transition:all .2s;}
+.dev-link:hover{border-color:var(--blue);color:var(--cyan);}
+
+/* ── VIEWS ── */
+.view{display:none;}
+.view.on{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── UPLOAD ZONE ── */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.slot-lbl{font-family:var(--mono);font-size:8px;color:var(--blue);letter-spacing:.18em;margin-bottom:7px;
+  padding-left:8px;border-left:2px solid var(--blue);}
+
+/* THE FIX: proper upload zone */
+.drop-zone{
+  position:relative;width:100%;height:150px;
+  background:rgba(0,30,70,0.2);border:1px solid rgba(0,170,255,0.22);
+  overflow:hidden;cursor:pointer;transition:border-color .25s,background .25s;
+}
+.drop-zone:hover{border-color:rgba(0,238,255,0.55);background:rgba(0,50,110,0.25);}
+.drop-zone.loaded{border-color:rgba(0,255,150,0.4);background:rgba(0,40,20,0.15);}
+/* corner brackets */
+.drop-zone::before{content:'';position:absolute;top:6px;left:6px;width:14px;height:14px;border-top:1px solid var(--cyan);border-left:1px solid var(--cyan);z-index:3;pointer-events:none;}
+.drop-zone::after{content:'';position:absolute;bottom:6px;right:6px;width:14px;height:14px;border-bottom:1px solid var(--cyan);border-right:1px solid var(--cyan);z-index:3;pointer-events:none;}
+/* preview image inside zone */
+.drop-zone .preview-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1;}
+.drop-zone .dz-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:9px;color:var(--text2);line-height:2;z-index:2;pointer-events:none;}
+.drop-zone .dz-icon{font-size:24px;margin-bottom:6px;}
+/* THE KEY FIX: file input covers entire zone, on top of everything */
+.drop-zone .file-input{
+  position:absolute;inset:0;width:100%;height:100%;
+  opacity:0;cursor:pointer;z-index:10;
+  font-size:0; /* hide any text */
+}
+.slot-bar{margin-top:7px;height:28px;display:flex;align-items:center;gap:8px;padding:0 12px;
+  background:rgba(0,15,40,0.5);border:1px solid rgba(0,170,255,0.15);
+  font-family:var(--mono);font-size:8px;color:var(--text2);letter-spacing:.08em;}
+.slot-bar.ok{border-color:rgba(0,255,150,0.3);color:var(--green);}
+.slot-dot{width:5px;height:5px;border-radius:50%;background:var(--text2);flex-shrink:0;}
+.slot-bar.ok .slot-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+
+/* SINGLE DROP (DyeCalc) */
+.big-drop{position:relative;border:1px dashed rgba(0,170,255,0.28);padding:28px 20px;
+  text-align:center;background:rgba(0,20,50,0.15);cursor:pointer;transition:all .2s;overflow:hidden;}
+.big-drop:hover,.big-drop.drag{border-color:var(--cyan);background:rgba(0,50,110,0.22);}
+.big-drop .file-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10;font-size:0;}
+.bd-icon{font-size:26px;margin-bottom:7px;}
+.bd-title{font-family:var(--orb);font-size:12px;color:var(--bright);letter-spacing:.1em;}
+.bd-hint{font-family:var(--mono);font-size:10px;color:var(--text2);margin-top:5px;}
+.bd-hint b{color:var(--cyan);}
+.prev-row{display:none;gap:12px;align-items:center;margin-top:14px;}
+.prev-row.on{display:flex;}
+.prev-img{width:82px;height:82px;object-fit:cover;border:1px solid rgba(0,170,255,0.25);flex-shrink:0;}
+.color-bar{height:24px;border:1px solid rgba(255,255,255,0.07);margin-bottom:7px;}
+.ctags{display:flex;gap:4px;flex-wrap:wrap;}
+.ctag{font-family:var(--mono);font-size:8px;background:rgba(0,170,255,0.06);border:1px solid rgba(0,170,255,0.2);padding:2px 7px;color:var(--cyan);}
+
+/* CC PANEL */
+.cc-panel{display:none;background:rgba(0,20,50,0.3);border:1px solid rgba(0,170,255,0.15);padding:14px;margin-top:12px;}
+.cc-panel.on{display:block;}
+.cc-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.cc-orig{width:88px;height:62px;object-fit:cover;border:1px solid rgba(0,170,255,0.2);flex-shrink:0;}
+.cc-canvas{display:none;width:88px;height:62px;border:1px solid rgba(0,255,150,0.3);flex-shrink:0;}
+.cc-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:8px;color:var(--green);margin-top:6px;}
+.cc-dot2{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);}
+
+/* DYE TABS */
+.dye-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+.dtab{flex:1;min-width:76px;padding:10px 6px;border:1px solid rgba(0,170,255,0.18);background:transparent;
+  color:var(--text2);font-family:var(--orb);font-size:10px;letter-spacing:.06em;cursor:pointer;
+  transition:all .2s;text-align:center;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);}
+.dtab:hover{color:var(--bright);border-color:rgba(0,238,255,0.3);}
+.dtab .di{font-size:13px;display:block;margin-bottom:3px;}
+.di-i{background:rgba(79,124,255,.12);border-color:rgba(79,124,255,.5)!important;color:#8aabff!important;}
+.di-r{background:rgba(255,107,53,.12);border-color:rgba(255,107,53,.5)!important;color:#ffaa80!important;}
+.di-s{background:rgba(245,200,0,.12);border-color:rgba(245,200,0,.5)!important;color:#ffe566!important;}
+.di-p{background:rgba(200,100,255,.12);border-color:rgba(200,100,255,.5)!important;color:#dda0ff!important;}
+.di-d{background:rgba(0,200,200,.12);border-color:rgba(0,200,200,.5)!important;color:#80eaea!important;}
+
+/* INPUTS */
+.field-lbl{font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--text2);margin-bottom:6px;display:block;}
+.hud-ta{width:100%;background:rgba(0,25,55,0.3);border:1px solid rgba(0,170,255,0.18);padding:10px 13px;
+  color:var(--bright);font-family:var(--raj);font-size:13px;outline:none;resize:vertical;min-height:50px;transition:border-color .2s;}
+.hud-ta:focus{border-color:rgba(0,238,255,0.4);}
+.hud-ta::placeholder{color:var(--text2);}
+.weight-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;}
+.wfield{display:flex;align-items:center;border:1px solid rgba(255,255,255,0.12);background:rgba(0,20,50,0.3);
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);}
+.wfield input[type=number]{width:84px;background:transparent;border:none;padding:10px 11px;color:var(--bright);font-family:var(--mono);font-size:16px;outline:none;-moz-appearance:textfield;}
+.wfield input::-webkit-inner-spin-button,.wfield input::-webkit-outer-spin-button{-webkit-appearance:none;}
+.wunit{padding:10px 12px;background:rgba(0,238,255,0.07);font-family:var(--orb);font-size:10px;color:var(--cyan);border-left:1px solid rgba(0,238,255,0.15);}
+.sw{flex:1;min-width:140px;}
+.hrange{width:100%;-webkit-appearance:none;height:3px;background:rgba(0,170,255,0.15);outline:none;cursor:pointer;}
+.hrange::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--cyan);cursor:pointer;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 10px rgba(0,238,255,0.5);}
+.sl-labels{display:flex;justify-content:space-between;margin-top:4px;font-size:8px;color:var(--text2);font-family:var(--mono);}
+
+/* BIG BUTTON */
+.big-btn{width:100%;padding:18px;margin-top:8px;font-family:var(--orb);font-size:13px;font-weight:700;
+  letter-spacing:.22em;background:transparent;color:var(--cyan);border:1px solid var(--cyan);
+  cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.big-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,238,255,0.07),transparent);
+  transform:translateX(-100%);transition:transform .5s;}
+.big-btn:hover::before{transform:translateX(100%);}
+.big-btn:hover{box-shadow:inset 0 0 30px rgba(0,238,255,0.06),0 0 28px rgba(0,238,255,0.12);}
+.big-btn:disabled{opacity:.3;cursor:not-allowed;}
+.big-btn .bt{position:relative;z-index:1;}
+.shim{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);animation:shimAnim 1.5s infinite;display:none;z-index:2;}
+.big-btn.loading .shim{display:block;}
+@keyframes shimAnim{to{left:120%;}}
+.big-btn-gold{border-color:var(--gold);color:var(--gold);}
+.big-btn-gold:hover{box-shadow:inset 0 0 30px rgba(255,190,0,0.06),0 0 28px rgba(255,190,0,0.12);}
+
+/* PROGRESS */
+.prog{display:none;margin-top:14px;}
+.prog.on{display:block;}
+.prog-track{height:2px;background:rgba(0,170,255,0.1);margin-bottom:10px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--gold));animation:pAnim 1.4s ease-in-out infinite;width:100%;}
+@keyframes pAnim{0%,100%{opacity:.3}50%{opacity:1}}
+.prog-txt{font-family:var(--mono);font-size:9px;color:var(--cyan);margin-bottom:8px;letter-spacing:.08em;}
+.prog-steps{display:flex;gap:4px;flex-wrap:wrap;}
+.ps{font-family:var(--mono);font-size:7px;color:var(--text2);border:1px solid rgba(0,170,255,0.12);padding:3px 7px;opacity:.4;transition:all .3s;}
+.ps.on{opacity:1;color:var(--cyan);border-color:rgba(0,238,255,0.4);box-shadow:0 0 8px rgba(0,238,255,0.12);}
+.ps.done{opacity:.7;color:var(--green);border-color:rgba(0,255,150,0.3);}
+.err-box{display:none;margin-top:10px;padding:10px 14px;border:1px solid rgba(255,34,68,0.3);
+  background:rgba(255,34,68,0.05);font-family:var(--mono);font-size:9px;color:#ff7799;white-space:pre-wrap;}
+.err-box.on{display:block;}
+
+/* SECTION DIVIDER */
+.sec{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:7px;letter-spacing:.25em;color:var(--blue);margin:22px 0 12px;}
+.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(0,170,255,0.25),transparent);}
+.sec-n{font-family:var(--orb);font-size:8px;border:1px solid rgba(0,170,255,0.3);padding:2px 7px;color:var(--blue);}
+
+/* REPORT HEADER */
+.rpt-head{background:rgba(0,8,25,0.9);border:1px solid rgba(0,170,255,0.22);border-top:2px solid var(--cyan);padding:22px;margin-bottom:14px;position:relative;}
+.rpt-head::before{content:'ANALYSIS REPORT';position:absolute;top:-9px;right:20px;font-family:var(--mono);font-size:7px;color:var(--text2);background:rgba(0,8,25,0.95);padding:0 8px;letter-spacing:.2em;}
+.rpt-tag{font-family:var(--mono);font-size:7px;color:var(--text2);letter-spacing:.2em;margin-bottom:6px;}
+.rpt-name{font-family:var(--orb);font-size:clamp(14px,3vw,23px);font-weight:900;color:var(--bright);margin-bottom:14px;}
+.rpt-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
+.rmeta{font-family:var(--mono);font-size:7px;color:var(--text2);border:1px solid rgba(0,170,255,0.15);padding:4px 9px;letter-spacing:.08em;}
+.rmeta strong{color:var(--blue);}
+.conf-row{display:flex;align-items:center;gap:12px;}
+.conf-lbl{font-family:var(--mono);font-size:7px;color:var(--text2);flex-shrink:0;letter-spacing:.12em;}
+.conf-track{flex:1;height:3px;background:rgba(0,170,255,0.1);}
+.conf-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--gold));transition:width 1.8s ease;box-shadow:0 0 8px rgba(0,238,255,0.35);}
+.conf-val{font-family:var(--orb);font-size:12px;color:var(--cyan);font-weight:700;}
+
+/* RESULT CARDS */
+.cgrid{display:grid;gap:10px;}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g2{grid-template-columns:repeat(2,1fr);}
+.g1{grid-template-columns:1fr;}
+.rcard{background:rgba(0,8,24,0.88);border:1px solid rgba(0,170,255,0.18);border-top:1px solid rgba(0,170,255,0.4);padding:16px;animation:cardIn .4s ease both;position:relative;overflow:hidden;}
+.rcard::after{content:'';position:absolute;top:0;right:0;width:0;height:0;border-left:12px solid transparent;border-top:12px solid rgba(0,180,255,0.25);}
+@keyframes cardIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.ctag{font-family:var(--mono);font-size:7px;color:var(--text2);letter-spacing:.2em;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(0,170,255,0.1);}
+.cval{font-family:var(--orb);font-size:22px;font-weight:900;color:var(--blue);line-height:1;margin-bottom:3px;}
+.csub{font-family:var(--raj);font-size:12px;color:var(--cyan);font-weight:600;margin-bottom:6px;}
+.cdesc{font-family:var(--raj);font-size:11px;color:var(--text2);line-height:1.7;font-weight:300;}
+.drow{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid rgba(0,170,255,0.08);gap:8px;}
+.drow:last-child{border:none;}
+.dk{font-family:var(--mono);font-size:7px;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;flex-shrink:0;}
+.dv{font-family:var(--mono);font-size:9px;color:var(--bright);text-align:right;}
+.dv.hi{color:var(--cyan);}
+.clist{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.centry{display:flex;align-items:center;gap:8px;}
+.cswatch{width:20px;height:20px;flex-shrink:0;border:1px solid rgba(255,255,255,0.12);}
+.cinfo{flex:1;}
+.cname{font-family:var(--raj);font-size:11px;font-weight:600;color:var(--text);}
+.cbar-wrap{height:2px;background:rgba(0,170,255,0.1);}
+.cbar{height:100%;transition:width 1.2s ease;}
+.cpct{font-family:var(--mono);font-size:8px;color:var(--blue);min-width:24px;text-align:right;}
+.shade-map{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:8px 0;}
+.scell{aspect-ratio:1;}
+.wash-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(0,238,255,0.25);background:rgba(0,238,255,0.04);padding:6px 12px;margin-bottom:12px;font-family:var(--orb);font-size:9px;color:var(--cyan);letter-spacing:.1em;}
+.no-wash{border-color:rgba(0,170,255,0.15);color:var(--text2);}
+.pip-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.pil{font-family:var(--mono);font-size:7px;color:var(--text2);flex-shrink:0;letter-spacing:.1em;}
+.pips{display:flex;gap:3px;}
+.pip{width:20px;height:5px;border:1px solid rgba(0,170,255,0.2);}
+.pip.on{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,238,255,0.4);}
+.w2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* DYE RESULTS */
+.res-dc{display:none;flex-direction:column;gap:14px;margin-top:16px;}
+.res-dc.on{display:flex;animation:fadeUp .4s ease;}
+.result-card{background:rgba(0,8,24,0.9);border:1px solid rgba(0,170,255,0.18);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);position:relative;overflow:hidden;}
+.result-card::after{content:'';position:absolute;top:0;right:0;width:0;height:0;border-left:16px solid transparent;border-top:16px solid rgba(0,180,255,0.22);}
+.rc-head{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(0,170,255,0.12);background:rgba(0,180,255,0.02);}
+.rc-icon{font-size:14px;}
+.rc-title{font-family:var(--orb);font-size:14px;letter-spacing:.08em;color:var(--bright);}
+.rc-badge{margin-left:auto;font-family:var(--mono);font-size:9px;padding:3px 10px;letter-spacing:.06em;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);}
+.rc-body{padding:16px 18px;}
+.prose{font-size:13px;line-height:1.8;color:var(--text);font-weight:300;}
+.prose strong{color:var(--bright);font-weight:600;}
+.rtbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;}
+.rtbl th{padding:6px 9px;text-align:left;font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);font-weight:400;border-bottom:1px solid rgba(255,255,255,0.07);}
+.rtbl td{padding:9px;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:middle;}
+.rtbl tr:last-child td{border-bottom:none;}
+.rtbl tr:hover td{background:rgba(0,238,255,0.02);}
+.chem-name{color:var(--bright);font-weight:600;font-size:12px;}
+.chem-role{font-size:10px;color:var(--text2);}
+.amt-pct{font-family:var(--mono);font-size:11px;color:#dda0ff;}
+.amt-1kg{font-family:var(--mono);font-size:11px;color:var(--gold);}
+.amt-tot{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--cyan);}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;margin-top:12px;}
+.cond-c{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);padding:9px 11px;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);}
+.cond-l{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:3px;}
+.cond-v{font-family:var(--mono);font-size:12px;color:var(--cyan);}
+.colbk{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;}
+.cb-item{flex:1;min-width:75px;border:1px solid rgba(255,255,255,0.07);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);overflow:hidden;}
+.cb-sw{height:35px;}
+.cb-info{padding:7px 9px;background:rgba(255,255,255,0.02);}
+.cb-dye{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;}
+.cb-pct{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--bright);}
+.cb-g{font-size:9px;color:var(--cyan);font-family:var(--mono);}
+.wash-bar{display:flex;gap:3px;height:10px;margin:10px 0;}
+.wash-seg{flex:1;}
+.wash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;}
+.ws-card{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);padding:10px;text-align:center;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);transition:border-color .2s;}
+.ws-card.cur{border-color:rgba(0,238,255,0.4);background:rgba(0,238,255,0.04);}
+.ws-dot{width:26px;height:26px;margin:0 auto 6px;border:2px solid rgba(255,255,255,0.1);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);}
+.ws-name{font-family:var(--mono);font-size:8px;text-transform:uppercase;letter-spacing:.1em;color:var(--text2);margin-bottom:3px;}
+.ws-eff{font-size:11px;color:var(--text);font-weight:300;line-height:1.5;}
+
+/* RYB MIXER */
+.ryb-wrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;}
+.ryb-holo{position:relative;width:165px;height:165px;flex-shrink:0;}
+.orbit1{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(0,180,255,0.1);animation:orb 12s linear infinite;}
+.orbit2{position:absolute;inset:20px;border-radius:50%;border:1px dashed rgba(0,180,255,0.07);animation:orb 8s linear infinite reverse;}
+@keyframes orb{to{transform:rotate(360deg);}}
+.bubble{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:all .4s ease;box-shadow:0 4px 20px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.15);}
+#bR{background:radial-gradient(circle at 35% 30%,rgba(255,180,160,0.5),#aa1800);top:5px;left:5px;}
+#bY{background:radial-gradient(circle at 35% 30%,rgba(255,255,160,0.5),#c89000);top:5px;right:5px;}
+#bB{background:radial-gradient(circle at 35% 30%,rgba(160,190,255,0.5),#0f2a99);bottom:5px;left:28px;}
+.bmix{position:absolute;bottom:8px;right:8px;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.25);box-shadow:0 0 18px rgba(0,0,0,0.6);transition:background .4s;}
+.bpct{font-family:var(--orb);font-size:11px;font-weight:700;color:rgba(255,255,255,0.9);text-shadow:0 1px 4px rgba(0,0,0,0.8);}
+.blbl{font-family:var(--mono);font-size:7px;color:rgba(255,255,255,0.5);text-shadow:0 1px 3px rgba(0,0,0,0.8);}
+.ryb-ctrl{flex:1;min-width:200px;}
+.ryb-row{margin-bottom:11px;}
+.ryb-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.ryb-lbl{font-family:var(--mono);font-size:9px;letter-spacing:.1em;}
+.ryb-val{font-family:var(--mono);font-size:10px;color:var(--cyan);}
+.ryb-owf{font-family:var(--mono);font-size:8px;color:var(--text2);}
+.ryb-de{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,180,255,0.04);border:1px solid rgba(0,180,255,0.12);margin-top:12px;}
+.de-n{font-family:var(--orb);font-size:22px;font-weight:700;}
+.de-bar-w{flex:1;height:3px;background:rgba(0,170,255,0.1);}
+.de-bar{height:100%;transition:all .5s ease;}
+.de-lbl{font-size:10px;color:var(--text2);}
+.ryb-mix{display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(0,180,255,0.04);border:1px solid rgba(0,180,255,0.12);margin-top:8px;}
+.mix-sw{width:42px;height:42px;border:1px solid rgba(255,255,255,0.15);flex-shrink:0;transition:background .4s;box-shadow:0 0 16px rgba(0,0,0,0.4);}
+.mix-hex{font-family:var(--mono);font-size:13px;color:var(--bright);}
+.mix-sub{font-family:var(--mono);font-size:8px;color:var(--text2);margin-top:2px;letter-spacing:.1em;}
+.ryb-rec{display:none;margin-top:10px;background:rgba(0,20,50,0.3);border:1px solid rgba(0,170,255,0.12);padding:12px;}
+.ryb-rec.on{display:block;}
+.recalc{display:none;background:rgba(0,238,255,0.03);border:1px solid rgba(0,238,255,0.15);padding:12px 18px;margin-top:8px;align-items:center;gap:12px;flex-wrap:wrap;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);}
+.recalc.on{display:flex;}
+.btn-sm{padding:7px 14px;background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-family:var(--orb);font-size:9px;letter-spacing:.12em;cursor:pointer;transition:all .2s;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%);}
+.btn-sm:hover{background:var(--cyan);color:var(--bg);}
+
+/* COMPARE */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.cmp-prev{display:none;flex-direction:column;gap:5px;margin-top:8px;}
+.cmp-prev.on{display:flex;}
+.cmp-img{width:100%;height:78px;object-fit:cover;border:1px solid rgba(0,170,255,0.2);}
+.cmp-bar{height:13px;}
+.cmp-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.cmp-tag{font-family:var(--mono);font-size:8px;background:rgba(0,170,255,0.05);border:1px solid rgba(0,170,255,0.18);padding:2px 6px;color:var(--cyan);}
+.cmp-res{display:none;flex-direction:column;gap:13px;margin-top:16px;}
+.cmp-res.on{display:flex;animation:fadeUp .4s ease;}
+.delta-banner{background:linear-gradient(135deg,rgba(0,238,255,0.05),rgba(0,238,255,0.02));border:1px solid rgba(0,238,255,0.18);padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);}
+.de-main{display:flex;flex-direction:column;}
+.de-lbl2{font-family:var(--mono);font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--text2);}
+.de-val{font-family:var(--orb);font-size:40px;line-height:1;}
+.de-desc{font-size:12px;color:var(--text);flex:1;line-height:1.7;}
+.shade-cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+.ss{border:1px solid rgba(0,170,255,0.15);}
+.ss-head{padding:8px 12px;display:flex;align-items:center;gap:7px;border-bottom:1px solid rgba(0,170,255,0.12);}
+.ss-dot{width:7px;height:7px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);}
+.ss-lbl{font-family:var(--orb);font-size:12px;letter-spacing:.06em;color:var(--bright);}
+.ss-body{padding:12px;font-size:12px;line-height:1.7;color:var(--text);}
+.diff-hdr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.diff-hc{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);}
+.diff-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;padding:8px 9px;border-bottom:1px solid rgba(255,255,255,0.03);}
+.diff-row:last-child{border:none;}
+.diff-n{font-size:12px;color:var(--bright);font-weight:600;}
+.diff-n span{display:block;font-size:10px;color:var(--text2);font-weight:normal;}
+.va{font-family:var(--mono);font-size:11px;color:#7dd3fc;}
+.vb{font-family:var(--mono);font-size:11px;color:#f9a8d4;}
+.dp{font-family:var(--mono);font-size:11px;color:var(--red);}
+.dn{font-family:var(--mono);font-size:11px;color:var(--green);}
+.dz{font-family:var(--mono);font-size:11px;color:var(--text2);}
+.du{font-family:var(--mono);font-size:9px;color:var(--text2);}
+.rpt-foot{background:rgba(0,6,20,0.9);border:1px solid rgba(0,170,255,0.15);padding:16px 20px;margin-top:14px;}
+.fnote{font-family:var(--mono);font-size:7px;color:var(--text2);line-height:2.2;margin-bottom:8px;}
+.fdev{font-family:var(--mono);font-size:8px;color:var(--text2);line-height:2;}
+.fdev a{color:var(--blue);text-decoration:none;}
+.btn-exp{font-family:var(--orb);font-size:8px;letter-spacing:.16em;background:transparent;color:var(--cyan);border:1px solid rgba(0,238,255,0.25);padding:9px 18px;cursor:pointer;margin-top:10px;transition:all .2s;}
+.btn-exp:hover{background:rgba(0,238,255,0.07);}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .upload-grid,.cmp-grid,.g3,.g2{grid-template-columns:1fr 1fr;}
+  .tabs{display:none;}
+  .mobile-tabs{display:flex!important;}
+  .w2,.ryb-wrap{flex-direction:column;}
+  .ryb-holo{width:100%;}
+}
+@media(max-width:420px){.g3,.g2{grid-template-columns:1fr;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div id="bg-grid"></div>
+<div id="bg-glow"></div>
+<div id="scanlines"></div>
+<div id="vignette"></div>
+<div class="fring" id="r1"></div>
+<div class="fring" id="r2"></div>
+
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="arc-wrap">
+      <div class="arc">
+        <div class="arc-ring1"></div>
+        <div class="arc-ring2"></div>
+        <div class="arc-core"></div>
+      </div>
+      <div>
+        <div class="logo-name">NR <span>TEXTILE</span></div>
+        <div class="logo-sub">J.A.R.V.I.S. INTELLIGENCE SUITE v2.0</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" id="pilFabric" onclick="switchMode('fabric')">FABRIC LENS</button>
+      <button class="tab" id="pilDye" onclick="switchMode('dye')">DYE CALC</button>
+      <button class="tab" id="pilCompare" onclick="switchMode('compare')">COMPARE</button>
+    </div>
+    <div class="hdr-r">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="sys-on"><div class="sdot"></div>SYSTEM ONLINE</div>
+    </div>
+  </div>
+
+  <!-- MOBILE TABS -->
+  <div class="mobile-tabs" style="display:none;gap:4px;margin-bottom:14px;">
+    <button class="tab on" id="mFabric" onclick="switchMode('fabric')" style="flex:1;clip-path:none;">FABRIC</button>
+    <button class="tab" id="mDye" onclick="switchMode('dye')" style="flex:1;clip-path:none;">DYE</button>
+    <button class="tab" id="mCompare" onclick="switchMode('compare')" style="flex:1;clip-path:none;">COMPARE</button>
+  </div>
+
+  <!-- API KEY -->
+  <div class="panel">
+    <div class="panel-corner-tr"></div><div class="panel-corner-bl"></div>
+    <div class="ptitle">GROQ API KEY<span class="ptag">REQUIRED</span></div>
+    <div class="api-row">
+      <input class="hud-input" type="password" id="apiKey" placeholder="gsk_..." autocomplete="off">
+      <button class="btn btn-ghost" onclick="saveKey()">✓ SAVE KEY</button>
+    </div>
+    <div class="api-stat" id="apiStat"></div>
+    <div class="api-hint">Free key at console.groq.com → API Keys</div>
+  </div>
+
+  <!-- DEV -->
+  <div class="panel">
+    <div class="panel-corner-tr"></div><div class="panel-corner-bl"></div>
+    <div class="dev-row">
+      <div>
+        <div class="dev-name">MD NAIMUR RASHID</div>
+        <div class="dev-role">Textile Washing Specialist</div>
+        <div class="dev-co">Fakir Apparels Ltd.</div>
+      </div>
+      <a href="https://naimurrashid.netlify.app" target="_blank" class="dev-link">⬡ PORTFOLIO</a>
+    </div>
+  </div>
+
+  <!-- ═══════════ FABRIC LENS ═══════════ -->
+  <div class="view on" id="view-fabric">
+    <div class="panel">
+      <div class="panel-corner-tr"></div><div class="panel-corner-bl"></div>
+      <div class="ptitle">IMAGE ACQUISITION<span class="ptag">FRONT + BACK</span></div>
+      <p style="font-family:var(--raj);font-size:12px;color:var(--text2);font-weight:300;line-height:1.65;margin-bottom:14px;">Upload front &amp; back fabric images for a complete AI-powered report — structure, GSM, yarn count, density, color analysis &amp; wash detection.</p>
+
+      <div class="upload-grid">
+        <!-- FRONT -->
+        <div>
+          <div class="slot-lbl">FRONT FACE</div>
+          <div class="drop-zone" id="fpZone">
+            <img class="preview-img" id="fpImg">
+            <div class="dz-placeholder" id="fpPh"><span class="dz-icon">🔬</span>FRONT IMAGE<br>TAP TO UPLOAD</div>
+            <input type="file" class="file-input" id="fi" accept="image/*" onchange="handleFLUpload(this,'front')">
+          </div>
+          <div class="slot-bar" id="fBar"><div class="slot-dot"></div>AWAITING FRONT IMAGE</div>
+        </div>
+        <!-- BACK -->
+        <div>
+          <div class="slot-lbl">BACK FACE</div>
+          <div class="drop-zone" id="bpZone">
+            <img class="preview-img" id="bpImg">
+            <div class="dz-placeholder" id="bpPh"><span class="dz-icon">🔬</span>BACK IMAGE<br>TAP TO UPLOAD</div>
+            <input type="file" class="file-input" id="bi" accept="image/*" onchange="handleFLUpload(this,'back')">
+          </div>
+          <div class="slot-bar" id="bBar"><div class="slot-dot"></div>AWAITING BACK IMAGE</div>
+        </div>
+      </div>
+
+      <button class="big-btn" id="flBtn" disabled onclick="runFabric()">
+        <div class="shim"></div><span class="bt">◈ INITIATE FABRIC ANALYSIS</span>
+      </button>
+      <div class="prog" id="flProg">
+        <div style="height:6px;"></div>
+        <div class="prog-track"><div class="prog-fill"></div></div>
+        <div class="prog-txt" id="flPt">INITIALIZING...</div>
+        <div class="prog-steps">
+          <div class="ps" id="fps0">IMAGE LOAD</div><div class="ps" id="fps1">STRUCTURE</div>
+          <div class="ps" id="fps2">GSM</div><div class="ps" id="fps3">YARN COUNT</div>
+          <div class="ps" id="fps4">COLOR</div><div class="ps" id="fps5">WASH DETECT</div>
+          <div class="ps" id="fps6">COMPILE</div>
+        </div>
+      </div>
+      <div class="err-box" id="flErr"></div>
+    </div>
+
+    <div id="flReport" style="display:none">
+      <div class="rpt-head">
+        <div class="rpt-tag">// TECHNICAL ANALYSIS — FabricLens AI × J.A.R.V.I.S.</div>
+        <div class="rpt-name" id="flRn">—</div>
+        <div class="rpt-meta">
+          <div class="rmeta">ID: <strong id="flRid">—</strong></div>
+          <div class="rmeta">DATE: <strong id="flRdate">—</strong></div>
+          <div class="rmeta">ENGINE: <strong>GROQ VISION</strong></div>
+          <div class="rmeta">MODEL: <strong>LLAMA-4</strong></div>
+        </div>
+        <div class="conf-row">
+          <span class="conf-lbl">CONFIDENCE</span>
+          <div class="conf-track"><div class="conf-fill" id="flCf" style="width:0%"></div></div>
+          <span class="conf-val" id="flCv">—</span>
+        </div>
+      </div>
+      <div class="sec"><span class="sec-n">01</span>STRUCTURAL IDENTIFICATION</div>
+      <div class="cgrid g3" id="flG1"></div>
+      <div class="sec"><span class="sec-n">02</span>TECHNICAL PARAMETERS</div>
+      <div class="cgrid g2" id="flG2"></div>
+      <div class="sec"><span class="sec-n">03</span>COLOR &amp; SHADE</div>
+      <div class="cgrid g2" id="flG3"></div>
+      <div class="sec"><span class="sec-n">04</span>WASH &amp; FINISH</div>
+      <div class="cgrid g1" id="flG4"></div>
+      <div class="rpt-foot">
+        <div class="fnote">⚠ ALL ESTIMATES AI-GENERATED — FOR REFERENCE ONLY. CONFIRM WITH PHYSICAL TESTING.</div>
+        <div class="fdev">MD NAIMUR RASHID — Textile Washing Specialist | Fakir Apparels Ltd.<br><a href="https://naimurrashid.netlify.app" target="_blank">naimurrashid.netlify.app</a></div>
+        <button class="btn-exp" onclick="exportRpt()">⬇ EXPORT REPORT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ DYE CALC ═══════════ -->
+  <div class="view" id="view-dye">
+    <div class="panel">
+      <div class="panel-corner-tr"></div><div class="panel-corner-bl"></div>
+      <div class="ptitle">SWATCH ACQUISITION<span class="ptag">SINGLE IMAGE</span></div>
+      <div class="big-drop" id="dcDrop">
+        <div class="bd-icon">🎨</div>
+        <div class="bd-title">DROP SWATCH IMAGE HERE</div>
+        <div class="bd-hint">Drag &amp; drop or <b>browse files</b></div>
+        <input type="file" class="file-input" id="dcFile" accept="image/*" onchange="handleDCFile(this.files[0])">
+      </div>
+      <div class="prev-row" id="dcPrev">
+        <img class="prev-img" id="dcPrevImg" src="">
+        <div style="flex:1">
+          <div class="color-bar" id="dcColorBar"></div>
+          <div class="ctags" id="dcColorTags"></div>
+        </div>
+      </div>
+      <div class="cc-panel" id="dcCC">
+        <div style="font-family:var(--orb);font-size:9px;color:var(--cyan);letter-spacing:.2em;margin-bottom:10px;">◈ COLOR CORRECTION</div>
+        <div class="cc-row">
+          <img class="cc-orig" id="dcCCOrig" src="">
+          <canvas class="cc-canvas" id="dcCCCanvas" width="88" height="62"></canvas>
+          <div style="flex:1">
+            <p style="font-family:var(--raj);font-size:12px;color:var(--text2);font-weight:300;line-height:1.6;margin-bottom:8px;">Auto white-balance removes lighting color cast for better analysis accuracy.</p>
+            <button class="btn btn-ghost" id="dcBtnCC" onclick="applyCC()" disabled>◈ AUTO CORRECT</button>
+            <div id="dcCCStat"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-corner-tr"></div><div class="panel-corner-bl"></div>
+      <div class="ptitle">DYE SYSTEM</div>
+      <div class="dye-tabs">
+        <button class="dtab" id="tab-indigo" onclick="selectDye('indigo')"><span class="di">🔵</span>INDIGO/VAT</button>
+        <button class="dtab" id="tab-reactive" onclick="selectDye('reactive')"><span class="di">🟠</span>REACTIVE</button>
+        <button class="dtab" id="tab-sulphur" onclick="selectDye('sulphur')"><span class="di">🟡</span>SULPHUR</button>
+        <button class="dtab" id="tab-pigment" onclick="selectDye('pigment')"><span class="di">🟣</span>PIGMENT</button>
+        <button class="dtab" id="tab-direct" onclick="selectDye('direct')"><span class="di">🩵</span>DIRECT</button>
+      </div>
+      <label class="field-lbl">SHADE DESCRIPTION (OPTIONAL)</label>
+      <textarea class="hud-ta" id="dcShadeDesc" placeholder="e.g. Deep navy vintage wash, slightly faded..."></textarea>
+      <div class="weight-row">
+        <div class="wfield"><input type="number" id="dcWI" value="10" min="0.1" step="0.1"><div class="wunit">KG</div></div>
+        <div class="sw"><input type="range" class="hrange" id="dcWS" min="0.1" max="500" value="10" step="0.1"><div class="sl-labels"><span>0.1kg</span><span>500kg</span></div></div>
+      </div>
+      <button class="big-btn" id="dcBtn" onclick="runDye()">
+        <div class="shim"></div><span class="bt">◈ GENERATE DYE RECIPE</span>
+      </button>
+      <div id="dcSpin" style="display:none;align-items:center;gap:12px;padding:12px 0;color:var(--text2);font-family:var(--mono);font-size:10px;">
+        <div style="width:16px;height:16px;border:2px solid rgba(0,170,255,.2);border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;"></div>
+        ANALYZING SWATCH...
+      </div>
+      <div class="err-box" id="dcErr"></div>
+    </div>
+
+    <div class="res-dc" id="dcRes">
+      <div class="result-card">
+        <div class="rc-head"><span class="rc-icon">🎨</span><span class="rc-title">SHADE IDENTIFICATION</span><span class="rc-badge" id="dcShadeBadge" style="background:rgba(0,238,255,.08);border:1px solid rgba(0,238,255,.3);color:var(--cyan)">—</span></div>
+        <div class="rc-body"><div class="prose" id="dcShadeDesc2"></div><div class="colbk" id="dcColBk"></div></div>
+      </div>
+      <div class="result-card">
+        <div class="rc-head"><span class="rc-icon">⚗️</span><span class="rc-title">PRIMARY COLOR MIXER</span></div>
+        <div class="rc-body">
+          <div class="ryb-wrap">
+            <div class="ryb-holo">
+              <div class="orbit1"></div><div class="orbit2"></div>
+              <div class="bubble" id="bR" style="width:75px;height:75px;"><span class="bpct" id="bRpct">33%</span><span class="blbl">RED</span></div>
+              <div class="bubble" id="bY" style="width:68px;height:68px;"><span class="bpct" id="bYpct">33%</span><span class="blbl">YEL</span></div>
+              <div class="bubble" id="bB" style="width:80px;height:80px;"><span class="bpct" id="bBpct">34%</span><span class="blbl">BLUE</span></div>
+              <div class="bmix" id="bMix"></div>
+            </div>
+            <div class="ryb-ctrl">
+              <div class="ryb-row"><div class="ryb-hdr"><span class="ryb-lbl" style="color:#ff7755">◈ RED</span><span class="ryb-val" id="rRpct">33%</span><span class="ryb-owf" id="rRowf">—</span></div><input type="range" class="hrange" id="slR" min="0" max="100" value="33" oninput="updateRYB()" style="accent-color:#cc3311"></div>
+              <div class="ryb-row"><div class="ryb-hdr"><span class="ryb-lbl" style="color:#ffdd44">◈ YELLOW</span><span class="ryb-val" id="rYpct">33%</span><span class="ryb-owf" id="rYowf">—</span></div><input type="range" class="hrange" id="slY" min="0" max="100" value="33" oninput="updateRYB()" style="accent-color:#ccaa00"></div>
+              <div class="ryb-row"><div class="ryb-hdr"><span class="ryb-lbl" style="color:#88aaff">◈ BLUE</span><span class="ryb-val" id="rBpct">34%</span><span class="ryb-owf" id="rBowf">—</span></div><input type="range" class="hrange" id="slB" min="0" max="100" value="34" oninput="updateRYB()" style="accent-color:#2244cc"></div>
+              <div class="ryb-row"><div class="ryb-hdr"><span class="ryb-lbl" style="color:var(--cyan)">◈ DEPTH (% owf)</span><span class="ryb-val" id="rDpct">3.0%</span><span class="ryb-owf" id="rDkg">—</span></div><input type="range" class="hrange" id="slD" min="0.1" max="15" step="0.1" value="3" oninput="updateRYB()"></div>
+              <div class="ryb-de"><div><div style="font-family:var(--mono);font-size:7px;color:var(--text2);letter-spacing:.1em;">ΔE vs SWATCH</div><div class="de-n" id="deN">—</div></div><div style="flex:1"><div class="de-bar-w"><div class="de-bar" id="deBar" style="width:0%"></div></div><div class="de-lbl" id="deLbl">Upload swatch first</div></div></div>
+              <div class="ryb-mix"><div class="mix-sw" id="mixSw"></div><div><div class="mix-hex" id="mixHex">#—</div><div class="mix-sub">PREDICTED MIX</div></div><div style="margin-left:auto;text-align:right"><div style="font-family:var(--mono);font-size:8px;color:var(--text2);">TOTAL</div><div style="font-family:var(--orb);font-size:13px;color:var(--cyan);" id="mixKg">—</div></div></div>
+              <div class="ryb-rec" id="rybRec"><div style="font-family:var(--orb);font-size:8px;color:var(--cyan);letter-spacing:.2em;margin-bottom:8px;">PRIMARY RECIPE</div><div id="rybRows"></div></div>
+            </div>
+          </div>
+          <button class="btn-sm" style="margin-top:12px" onclick="autoMatch()">◈ AUTO-MATCH SWATCH</button>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="rc-head"><span class="rc-icon">🧪</span><span class="rc-title">DYE RECIPE</span><span class="rc-badge" id="dcDyeBadge">—</span></div>
+        <div class="rc-body"><div class="prose" id="dcRecipeIntro"></div>
+          <table class="rtbl"><thead><tr><th>CHEMICAL</th><th>%</th><th>PER 1KG</th><th>TOTAL (<span id="dcTotKg">—</span>KG)</th><th>UNIT</th></tr></thead><tbody id="dcRecipeBody"></tbody></table>
+          <div class="cg" id="dcCondsGrid"></div></div>
+      </div>
+      <div class="result-card">
+        <div class="rc-head"><span class="rc-icon">🫧</span><span class="rc-title">WASHING PREDICTION</span></div>
+        <div class="rc-body"><div class="prose" id="dcWashDesc"></div><div class="wash-bar" id="dcWashBar"></div><div class="wash-grid" id="dcWashGrid"></div></div>
+      </div>
+      <div class="result-card">
+        <div class="rc-head"><span class="rc-icon">🧴</span><span class="rc-title">SOFTENER EFFECT</span></div>
+        <div class="rc-body"><div class="prose" id="dcSoftDesc"></div><div class="cg" id="dcSoftGrid"></div></div>
+      </div>
+    </div>
+    <div class="recalc" id="dcRecalc">
+      <span style="font-size:13px;color:var(--text);">Scaled to <strong style="color:var(--cyan);font-family:var(--mono);" id="dcScWt">—</strong> kg</span>
+      <button class="btn-sm" onclick="document.getElementById('dcWI').focus();scrollTo({top:0,behavior:'smooth'})">◈ RECALCULATE</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ COMPARE ═══════════ -->
+  <div class="view" id="view-compare">
+    <div class="panel">
+      <div class="panel-corner-tr"></div><div class="panel-corner-bl"></div>
+      <div class="ptitle">COMPARATIVE ANALYSIS<span class="ptag">A vs B</span></div>
+      <p style="font-family:var(--raj);font-size:12px;color:var(--text2);font-weight:300;line-height:1.65;margin-bottom:14px;">Upload two swatches to compare shades and generate an adjustment recipe (A → B).</p>
+      <div class="cmp-grid">
+        <div>
+          <div class="slot-lbl" style="border-color:#7dd3fc;color:#7dd3fc;">◆ SWATCH A — CURRENT</div>
+          <div class="drop-zone">
+            <img class="preview-img" id="cmpImgA">
+            <div class="dz-placeholder"><span class="dz-icon">📸</span>UPLOAD A</div>
+            <input type="file" class="file-input" id="cmpFileA" accept="image/*" onchange="handleCmp(this.files[0],'A')">
+          </div>
+          <div class="cmp-prev" id="cmpPrvA"><div class="cmp-bar" id="cmpBarA"></div><div class="cmp-tags" id="cmpTagsA"></div></div>
+          <button class="btn btn-ghost" id="btnCCA" onclick="cmpCC('A')" disabled style="width:100%;margin-top:8px;">◈ COLOR CORRECT A</button>
+        </div>
+        <div>
+          <div class="slot-lbl" style="border-color:#f9a8d4;color:#f9a8d4;">◆ SWATCH B — TARGET</div>
+          <div class="drop-zone">
+            <img class="preview-img" id="cmpImgB">
+            <div class="dz-placeholder"><span class="dz-icon">🎯</span>UPLOAD B</div>
+            <input type="file" class="file-input" id="cmpFileB" accept="image/*" onchange="handleCmp(this.files[0],'B')">
+          </div>
+          <div class="cmp-prev" id="cmpPrvB"><div class="cmp-bar" id="cmpBarB"></div><div class="cmp-tags" id="cmpTagsB"></div></div>
+          <button class="btn btn-ghost" id="btnCCB" onclick="cmpCC('B')" disabled style="width:100%;margin-top:8px;">◈ COLOR CORRECT B</button>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="ptitle" style="margin-bottom:10px;">DYE SYSTEM</div>
+        <div class="dye-tabs">
+          <button class="dtab" id="ctab-indigo" onclick="selectCmpDye('indigo')"><span class="di">🔵</span>INDIGO</button>
+          <button class="dtab" id="ctab-reactive" onclick="selectCmpDye('reactive')"><span class="di">🟠</span>REACTIVE</button>
+          <button class="dtab" id="ctab-sulphur" onclick="selectCmpDye('sulphur')"><span class="di">🟡</span>SULPHUR</button>
+          <button class="dtab" id="ctab-pigment" onclick="selectCmpDye('pigment')"><span class="di">🟣</span>PIGMENT</button>
+          <button class="dtab" id="ctab-direct" onclick="selectCmpDye('direct')"><span class="di">🩵</span>DIRECT</button>
+        </div>
+        <div class="weight-row" style="margin-top:0">
+          <span style="font-family:var(--mono);font-size:8px;color:var(--text2);flex-shrink:0;">FABRIC WEIGHT</span>
+          <div class="wfield"><input type="number" id="cmpWI" value="10" min="0.1" step="0.1"><div class="wunit">KG</div></div>
+          <div class="sw"><input type="range" class="hrange" id="cmpWS" min="0.1" max="500" value="10" step="0.1"><div class="sl-labels"><span>0.1</span><span>500</span></div></div>
+        </div>
+      </div>
+      <button class="big-btn big-btn-gold" id="cmpBtn" onclick="runCompare()">
+        <div class="shim"></div><span class="bt">◈ COMPARE &amp; GENERATE ADJUSTMENT</span>
+      </button>
+      <div id="cmpSpin" style="display:none;align-items:center;gap:12px;padding:12px 0;color:var(--text2);font-family:var(--mono);font-size:10px;">
+        <div style="width:16px;height:16px;border:2px solid rgba(255,190,0,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;"></div>
+        COMPARING SWATCHES...
+      </div>
+      <div class="err-box" id="cmpErr"></div>
+    </div>
+    <div class="cmp-res" id="cmpRes">
+      <div class="delta-banner" id="deltaBanner"></div>
+      <div class="shade-cmp">
+        <div class="ss"><div class="ss-head"><div class="ss-dot" style="background:#7dd3fc"></div><span class="ss-lbl">SWATCH A</span></div><div class="ss-body" id="cmpBodyA"></div></div>
+        <div class="ss"><div class="ss-head"><div class="ss-dot" style="background:#f9a8d4"></div><span class="ss-lbl">SWATCH B</span></div><div class="ss-body" id="cmpBodyB"></div></div>
+      </div>
+      <div class="result-card">
+        <div class="rc-head"><span class="rc-icon">⚗️</span><span class="rc-title">ADJUSTMENT RECIPE</span><span class="rc-badge" id="cmpDyeBadge">—</span></div>
+        <div class="rc-body"><div class="prose" id="cmpRecipeIntro"></div>
+          <div class="diff-hdr"><div class="diff-hc">CHEMICAL</div><div class="diff-hc">A</div><div class="diff-hc">B</div><div class="diff-hc">ΔDIFF</div><div class="diff-hc">UNIT</div></div>
+          <div id="cmpDiffBody"></div><div class="cg" id="cmpCondsGrid"></div></div>
+      </div>
+      <div class="result-card">
+        <div class="rc-head"><span class="rc-icon">🫧</span><span class="rc-title">WASHING COMPARISON</span></div>
+        <div class="rc-body"><div class="prose" id="cmpWashDesc"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ── STATE ──
+let GROQ_KEY = localStorage.getItem('nr_groq_key') || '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';
+let fB64=null,bB64=null,fType='image/jpeg',bType='image/jpeg';
+let dcB64=null,dcDom=null,dcCCOrig=null,selDye=null,dcWt=10,dcLast=null;
+let imgA=null,imgB=null,colA=null,colB=null,origA=null,origB=null,selCmpDye=null,cmpWt=10;
+const DYE_NAMES={indigo:'Indigo/Vat',reactive:'Reactive',sulphur:'Sulphur',pigment:'Pigment',direct:'Direct'};
+const DYE_TYPES=['indigo','reactive','sulphur','pigment','direct'];
+const BADGE={
+  'Indigo/Vat':'background:rgba(79,124,255,.14);border:1px solid rgba(79,124,255,.4);color:#8aabff',
+  'Reactive':'background:rgba(255,107,53,.14);border:1px solid rgba(255,107,53,.4);color:#ffaa80',
+  'Sulphur':'background:rgba(245,200,0,.14);border:1px solid rgba(245,200,0,.4);color:#ffe566',
+  'Pigment':'background:rgba(200,100,255,.14);border:1px solid rgba(200,100,255,.4);color:#dda0ff',
+  'Direct':'background:rgba(0,200,200,.14);border:1px solid rgba(0,200,200,.4);color:#80eaea'
+};
+const DTAB_CLS={indigo:'di-i',reactive:'di-r',sulphur:'di-s',pigment:'di-p',direct:'di-d'};
+
+// ── CLOCK ──
+setInterval(()=>document.getElementById('clock').textContent=new Date().toTimeString().split(' ')[0],1000);
+
+// ── API KEY ──
+(function initKey(){
+  if(GROQ_KEY){
+    document.getElementById('apiKey').value=GROQ_KEY;
+    localStorage.setItem('nr_groq_key',GROQ_KEY);
+    setStat('apiStat','✓ KEY ACTIVE — SYSTEM READY','var(--green)');
+  }
+})();
+function saveKey(){
+  const k=document.getElementById('apiKey').value.trim();
+  if(!k){setStat('apiStat','⚠ ENTER A KEY','var(--red)');return;}
+  if(!k.startsWith('gsk_')){setStat('apiStat','⚠ KEY MUST START WITH gsk_','var(--red)');return;}
+  GROQ_KEY=k;localStorage.setItem('nr_groq_key',k);
+  setStat('apiStat','✓ SAVED — SYSTEM READY','var(--green)');
+}
+function setStat(id,m,c){const e=document.getElementById(id);e.textContent=m;e.style.color=c;}
+
+// ── MODE ──
+function switchMode(m){
+  ['fabric','dye','compare'].forEach(v=>document.getElementById('view-'+v).classList.toggle('on',v===m));
+  document.querySelectorAll('.tab').forEach(t=>{
+    const tid=t.id.replace('pil','').replace('m','').toLowerCase();
+    t.classList.toggle('on',tid===m);
+  });
+}
+
+// ── FABRIC UPLOADS ──
+function handleFLUpload(input,face){
+  const f=input.files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const src=e.target.result;
+    const b64=src.split(',')[1];
+    if(face==='front'){
+      fB64=b64;fType=f.type;
+      show('fpImg',src);hide('fpPh');
+      document.getElementById('fpZone').classList.add('loaded');
+      const bar=document.getElementById('fBar');bar.classList.add('ok');
+      bar.innerHTML='<div class="slot-dot"></div>✓ FRONT LOADED';
+    } else {
+      bB64=b64;bType=f.type;
+      show('bpImg',src);hide('bpPh');
+      document.getElementById('bpZone').classList.add('loaded');
+      const bar=document.getElementById('bBar');bar.classList.add('ok');
+      bar.innerHTML='<div class="slot-dot"></div>✓ BACK LOADED';
+    }
+    document.getElementById('flBtn').disabled=!(fB64&&bB64);
+  };
+  reader.readAsDataURL(f);
+}
+
+// ── FABRIC ANALYSIS ──
+const FL_STEPS=['IMAGE LOAD','STRUCTURE DETECT','GSM ESTIMATE','YARN COUNT','COLOR ANALYSIS','WASH DETECT','COMPILE'];
+let flTmr=null;
+const FL_PROMPT=`You are FabricLens AI — expert textile engineer.
+Analyze the fabric image(s). Give REAL specific values, not generic placeholders.
+CONSTRUCTION: SINGLE JERSEY=V-loops face/bumps back. RIB KNIT=ribs both faces. INTERLOCK=smooth both. FRENCH TERRY=smooth face/loops back. FLEECE=napped. TWILL=diagonal. PLAIN WEAVE=grid.
+WASH: ACID WASH=bleached cloud patches. STONE WASH=even fading/abraded. ENZYME=bio-polished. BLEACH=heavy overall. VINTAGE/PP=localized spray. NO WASH=uniform solid.
+RULES: Vertical ribs both faces=RIB KNIT. Loops back=FRENCH TERRY. Uniform=no wash.
+RESPOND ONLY VALID JSON no markdown:
+{"fabric_name":"Name","confidence":88,"construction":{"type":"Knit","structure":"2x2 Rib","pattern":"desc","description":"2-3 sentences."},"cam_arrangement":{"applicable":true,"pattern":"Knit-Purl","needle_movement":"Cylinder and dial","notes":"notes."},"gsm":{"estimate":"220-260 gsm","category":"Heavy","basis":"reason"},"yarn_count":{"warp_weft":"Ne 20/1","fiber_estimate":"100% Cotton","surface_texture":"Ring-spun"},"density":{"epi_or_cpi":{"label":"CPI","value":"32-36"},"ppi_or_wpi":{"label":"WPI","value":"18-22"},"coverage_factor":"0.85"},"color_analysis":{"dominant_palette":[{"name":"Color","hex":"#hex","percentage":85,"role":"Main"}],"shade_ratio":"85:15","color_depth":"Medium-Dark"},"shade_distribution":{"type":"Uniform","uniformity_score":92,"description":"desc."},"wash_effect":{"detected":false,"type":"None","intensity":"None","indicators":"Uniform color","chemical_process":"Standard","additional_treatments":"None"},"engineer_notes":"Commentary."}`;
+
+async function runFabric(){
+  if(!GROQ_KEY){showErr('flErr','No API key saved.');return;}
+  if(!fB64||!bB64){showErr('flErr','Upload both front and back images.');return;}
+  const btn=document.getElementById('flBtn');
+  btn.disabled=true;btn.classList.add('loading');
+  document.getElementById('flReport').style.display='none';
+  hideErr('flErr');startFlProg();
+
+  const models=['meta-llama/llama-4-scout-17b-16e-instruct','llama-3.2-90b-vision-preview','llama-3.2-11b-vision-preview'];
+  let lastErr='';
+  for(const model of models){
+    try{
+      const isL4=model.includes('llama-4');
+      const content=isL4
+        ?[{type:'image_url',image_url:{url:`data:${fType};base64,${fB64}`}},{type:'image_url',image_url:{url:`data:${bType};base64,${bB64}`}},{type:'text',text:FL_PROMPT}]
+        :[{type:'image_url',image_url:{url:`data:${fType};base64,${fB64}`}},{type:'text',text:FL_PROMPT}];
+      const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+        body:JSON.stringify({model,max_tokens:2048,temperature:0.1,messages:[{role:'user',content}]})
+      });
+      const data=await res.json();
+      if(!res.ok){lastErr='['+model+'] '+(data.error?.message||res.status);continue;}
+      const raw=data.choices?.[0]?.message?.content||'';
+      const s=raw.indexOf('{'),e2=raw.lastIndexOf('}');
+      if(s<0||e2<0){lastErr='No JSON from '+model;continue;}
+      let rpt;try{rpt=JSON.parse(raw.slice(s,e2+1));}catch(pe){lastErr='Parse error: '+pe.message;continue;}
+      stopFlProg();renderFabric(rpt);
+      btn.disabled=false;btn.classList.remove('loading');return;
+    }catch(ex){lastErr=ex.message;}
+  }
+  showErr('flErr','All models failed: '+lastErr);
+  btn.disabled=false;btn.classList.remove('loading');
+}
+function startFlProg(){
+  document.getElementById('flProg').classList.add('on');
+  let i=0;
+  flTmr=setInterval(()=>{
+    if(i>0)document.getElementById('fps'+(i-1))?.classList.replace('on','done');
+    if(i<FL_STEPS.length){document.getElementById('fps'+i)?.classList.add('on');document.getElementById('flPt').textContent=FL_STEPS[i]+'...';i++;}
+  },2200);
+}
+function stopFlProg(){
+  clearInterval(flTmr);
+  for(let i=0;i<7;i++){const e=document.getElementById('fps'+i);if(e){e.classList.remove('on');e.classList.add('done');}}
+  document.getElementById('flPt').textContent='✓ ANALYSIS COMPLETE';
+  setTimeout(()=>document.getElementById('flProg').classList.remove('on'),2500);
+}
+function renderFabric(r){
+  document.getElementById('flRn').textContent=r.fabric_name||'FABRIC REPORT';
+  document.getElementById('flRid').textContent='FL-'+Math.random().toString(36).substr(2,8).toUpperCase();
+  document.getElementById('flRdate').textContent=new Date().toLocaleString();
+  const conf=r.confidence||80;
+  document.getElementById('flCv').textContent=conf+'%';
+  setTimeout(()=>document.getElementById('flCf').style.width=conf+'%',300);
+  const g1=document.getElementById('flG1');g1.innerHTML='';
+  g1.appendChild(mkCard('01','FABRIC TYPE',h=>{h.innerHTML=`<div class="cval">${r.construction?.type||'—'}</div><div class="csub">${r.construction?.structure||''}</div><div class="cdesc">${r.construction?.description||''}</div>`;},0));
+  g1.appendChild(mkCard('02','GSM',h=>{h.innerHTML=`<div class="cval">${r.gsm?.estimate||'—'}</div><div class="csub">${r.gsm?.category||''}</div>${dr('BASIS',r.gsm?.basis||'—')}`;},1));
+  g1.appendChild(mkCard('03','YARN COUNT',h=>{h.innerHTML=dr('COUNT',r.yarn_count?.warp_weft||'—','hi')+dr('FIBER',r.yarn_count?.fiber_estimate||'—')+dr('SURFACE',r.yarn_count?.surface_texture||'—');},2));
+  const g2=document.getElementById('flG2');g2.innerHTML='';
+  g2.appendChild(mkCard('04','DENSITY',h=>{h.innerHTML=dr(r.density?.epi_or_cpi?.label||'CPI',r.density?.epi_or_cpi?.value||'—','hi')+dr(r.density?.ppi_or_wpi?.label||'WPI',r.density?.ppi_or_wpi?.value||'—','hi')+dr('COVERAGE',r.density?.coverage_factor||'—');},3));
+  g2.appendChild(mkCard('05',r.cam_arrangement?.applicable?'CAM ARRANGEMENT':'CONSTRUCTION',h=>{
+    if(r.cam_arrangement?.applicable)h.innerHTML=dr('PATTERN',r.cam_arrangement.pattern||'—','hi')+dr('NEEDLE',r.cam_arrangement.needle_movement||'—')+dr('NOTES',r.cam_arrangement.notes||'—');
+    else h.innerHTML=dr('PATTERN',r.construction?.pattern||'—')+`<div class="cdesc" style="margin-top:8px">${r.engineer_notes||''}</div>`;
+  },4));
+  const g3=document.getElementById('flG3');g3.innerHTML='';
+  g3.appendChild(mkCard('06','COLOR ANALYSIS',h=>{
+    const pal=r.color_analysis?.dominant_palette||[];
+    h.innerHTML=`<div class="clist">${pal.map(c=>`<div class="centry"><div class="cswatch" style="background:${c.hex}"></div><div class="cinfo"><div class="cname">${c.name} <span style="color:var(--text2);font-size:8px">${c.role}</span></div><div class="cbar-wrap"><div class="cbar" style="width:0%;background:${c.hex}" data-w="${c.percentage}%"></div></div></div><div class="cpct">${c.percentage}%</div></div>`).join('')}</div>`+dr('RATIO',r.color_analysis?.shade_ratio||'—','hi')+dr('DEPTH',r.color_analysis?.color_depth||'—');
+    setTimeout(()=>h.querySelectorAll('.cbar').forEach(b=>b.style.width=b.dataset.w),500);
+  },5));
+  g3.appendChild(mkCard('07','SHADE DISTRIBUTION',h=>{
+    const sc=r.shade_distribution?.uniformity_score||75;
+    h.innerHTML=dr('TYPE',r.shade_distribution?.type||'—','hi')+dr('UNIFORMITY',sc+'%')+`<div class="shade-map">${Array.from({length:128},(_,i)=>`<div class="scell" style="background:hsl(210,35%,${15+Math.round((Math.random()*(100-sc)/100)*30)}%);opacity:0" data-i="${i}"></div>`).join('')}</div><div class="cdesc">${r.shade_distribution?.description||''}</div>`;
+    setTimeout(()=>h.querySelectorAll('.scell').forEach((c,i)=>setTimeout(()=>c.style.opacity='1',i*8)),200);
+  },6));
+  const g4=document.getElementById('flG4');g4.innerHTML='';
+  g4.appendChild(mkCard('08','WASH & FINISH',h=>{
+    const we=r.wash_effect||{};const pip={None:0,Low:1,Medium:2,High:3,'Very High':4}[we.intensity]||0;
+    h.innerHTML=`${we.detected?`<div class="wash-badge">◆ ${we.type} — ${we.intensity}</div>`:`<div class="wash-badge no-wash">◇ NO WASH EFFECT DETECTED</div>`}<div class="pip-row"><span class="pil">INTENSITY</span><div class="pips">${[1,2,3,4].map(n=>`<div class="pip ${n<=pip?'on':''}"></div>`).join('')}</div><span style="font-family:var(--mono);font-size:9px;color:var(--cyan)">${we.intensity||'None'}</span></div><div class="w2"><div>${dr('TYPE',we.type||'—')}${dr('CHEMICAL',we.chemical_process||'—')}${dr('EXTRA',we.additional_treatments||'—')}</div><div><div class="dk" style="margin-bottom:5px">INDICATORS</div><div class="cdesc">${we.indicators||'—'}</div></div></div><div style="border-top:1px solid rgba(0,170,255,.1);margin-top:12px;padding-top:10px"><div class="dk" style="color:var(--cyan);margin-bottom:5px">◈ ENGINEER COMMENTARY</div><div class="cdesc">${r.engineer_notes||''}</div></div>`;
+  },7));
+  document.getElementById('flReport').style.display='block';
+  document.getElementById('flReport').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function mkCard(num,tag,fill,delay){
+  const d=document.createElement('div');d.className='rcard';d.style.animationDelay=(delay*.07)+'s';
+  d.innerHTML=`<div class="ctag">${num} — ${tag}</div>`;
+  const b=document.createElement('div');fill(b);d.appendChild(b);return d;
+}
+function dr(k,v,c=''){return`<div class="drow"><span class="dk">${k}</span><span class="dv ${c}">${v}</span></div>`;}
+function exportRpt(){const a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(document.getElementById('flReport').innerText);a.download='FabricLens_'+Date.now()+'.txt';a.click();}
+
+// ── DC UPLOAD ──
+const dcDropEl=document.getElementById('dcDrop');
+dcDropEl.addEventListener('dragover',e=>{e.preventDefault();dcDropEl.classList.add('drag');});
+dcDropEl.addEventListener('dragleave',()=>dcDropEl.classList.remove('drag'));
+dcDropEl.addEventListener('drop',e=>{e.preventDefault();dcDropEl.classList.remove('drag');if(e.dataTransfer.files[0])handleDCFile(e.dataTransfer.files[0]);});
+
+function handleDCFile(file){
+  if(!file||!file.type.startsWith('image/'))return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const src=e.target.result;dcB64=src.split(',')[1];dcCCOrig=src;
+    document.getElementById('dcPrevImg').src=src;
+    document.getElementById('dcCCOrig').src=src;
+    document.getElementById('dcPrev').classList.add('on');
+    document.getElementById('dcCC').classList.add('on');
+    document.getElementById('dcBtnCC').disabled=false;
+    extractColor(src,col=>{dcDom=col;updateColorTags(col,'dcColorBar','dcColorTags');initRYBFromColor(col);});
+  };
+  r.readAsDataURL(file);
+}
+function updateColorTags(col,barId,tagsId){
+  const hex=toHex(col),lab=tolab(col);
+  document.getElementById(barId).style.background=hex;
+  document.getElementById(tagsId).innerHTML=`<span class="ctag">HEX ${hex.toUpperCase()}</span><span class="ctag">RGB ${col.r} ${col.g} ${col.b}</span><span class="ctag">L*${lab.L.toFixed(0)} a*${lab.a.toFixed(0)} b*${lab.b.toFixed(0)}</span>`;
+}
+
+// ── DYE SELECT ──
+function selectDye(t){selDye=t;DYE_TYPES.forEach(x=>{const b=document.getElementById('tab-'+x);b.className='dtab';if(x===t)b.classList.add(DTAB_CLS[t]);});}
+function selectCmpDye(t){selCmpDye=t;DYE_TYPES.forEach(x=>{const b=document.getElementById('ctab-'+x);b.className='dtab';if(x===t)b.classList.add(DTAB_CLS[t]);});}
+
+// WEIGHT SYNC
+document.getElementById('dcWI').addEventListener('input',function(){dcWt=parseFloat(this.value)||1;document.getElementById('dcWS').value=Math.min(dcWt,500);if(dcLast)rerenderRecipe();updateRYB();});
+document.getElementById('dcWS').addEventListener('input',function(){dcWt=parseFloat(this.value);document.getElementById('dcWI').value=dcWt;if(dcLast)rerenderRecipe();updateRYB();});
+document.getElementById('cmpWI').addEventListener('input',function(){cmpWt=parseFloat(this.value)||1;document.getElementById('cmpWS').value=Math.min(cmpWt,500);});
+document.getElementById('cmpWS').addEventListener('input',function(){cmpWt=parseFloat(this.value);document.getElementById('cmpWI').value=cmpWt;});
+
+// ── DYE ANALYSIS ──
+async function runDye(){
+  if(!dcB64){showErr('dcErr','Upload a swatch image first.');return;}
+  if(!selDye){showErr('dcErr','Select a dye system.');return;}
+  hideErr('dcErr');
+  dcWt=parseFloat(document.getElementById('dcWI').value)||10;
+  const btn=document.getElementById('dcBtn');btn.disabled=true;btn.classList.add('loading');
+  document.getElementById('dcSpin').style.display='flex';
+  document.getElementById('dcRes').classList.remove('on');
+  document.getElementById('dcRecalc').classList.remove('on');
+  const lab=dcDom?tolab(dcDom):null;
+  const ci=dcDom?`RGB(${dcDom.r},${dcDom.g},${dcDom.b}), CIELab(L*=${lab.L.toFixed(1)},a*=${lab.a.toFixed(1)},b*=${lab.b.toFixed(1)})`:'';
+  const ud=document.getElementById('dcShadeDesc').value.trim();
+  const dn=DYE_NAMES[selDye];
+  const prompt=`You are a senior textile dyeing technologist. Analyze this swatch image.
+Color: ${ci}${ud?'\nNotes: '+ud:''}
+Dye: ${dn}, Weight: ${dcWt}kg
+Return ONLY valid JSON no markdown:
+{"shade":{"name":"name","family":"family","lightness":"Dark/Medium/Light","description":"2-3 sentences","colorComponents":[{"dye":"name","percentage":60,"hexApprox":"#hex","role":"Primary"}]},"primaryColors":{"description":"how RYB combine","red":{"percentage":25,"dyeName":"name","owf":1.2,"hexColor":"#cc2200","role":"role"},"yellow":{"percentage":15,"dyeName":"name","owf":0.7,"hexColor":"#ddaa00","role":"role"},"blue":{"percentage":60,"dyeName":"name","owf":2.8,"hexColor":"#1a3a8a","role":"role"},"mixedHex":"#hex","totalOwf":4.7},"recipe":{"dyeSystem":"${dn}","intro":"intro","chemicals":[{"name":"DYE NAME","percentage":2.5,"per1kg":2.5,"unit":"% owf","role":"Main dye"},{"name":"NaOH","percentage":3,"per1kg":3,"unit":"g/L","role":"Alkali"}],"conditions":[{"param":"Temperature","value":"60°C"},{"param":"pH","value":"10.5-11.5"},{"param":"Time","value":"45 min"},{"param":"Liquor Ratio","value":"1:10"}]},"washing":{"currentStage":"Medium Shade","description":"2-3 sentences","stages":[{"name":"Greige","effect":"Natural tone","L":85},{"name":"Light Shade","effect":"Pale","L":65},{"name":"Medium Shade","effect":"Standard","L":45},{"name":"Deep Shade","effect":"Full depth","L":25},{"name":"Extra Deep","effect":"Max","L":12}]},"softener":{"description":"2-3 sentences","shadeChange":"summary","softeners":[{"name":"Silicon Softener","amount":"20-30","unit":"g/L","shadeEffect":"Slight lightening"},{"name":"Cationic Softener","amount":"10-20","unit":"g/L","shadeEffect":"Warm cast"},{"name":"Non-ionic Softener","amount":"15-25","unit":"g/L","shadeEffect":"Minimal change"}]}}
+IMPORTANT: R+Y+B percentages=100. owf must be realistic for ${dn}.`;
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+      body:JSON.stringify({model:'meta-llama/llama-4-scout-17b-16e-instruct',max_tokens:2000,temperature:0.1,
+        messages:[{role:'user',content:[{type:'image_url',image_url:{url:`data:image/jpeg;base64,${dcB64}`}},{type:'text',text:prompt}]}]})
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error?.message||'HTTP '+res.status);
+    const raw=data.choices?.[0]?.message?.content||'';
+    const s=raw.indexOf('{'),e2=raw.lastIndexOf('}');
+    if(s<0||e2<0)throw new Error('No JSON in response');
+    dcLast=JSON.parse(raw.slice(s,e2+1));
+    renderDye(dcLast);
+  }catch(err){showErr('dcErr','Analysis failed: '+err.message);}
+  finally{btn.disabled=false;btn.classList.remove('loading');document.getElementById('dcSpin').style.display='none';}
+}
+function renderDye(d){
+  const sh=d.shade;
+  document.getElementById('dcShadeBadge').textContent=sh.lightness;
+  document.getElementById('dcShadeDesc2').innerHTML=`<strong>${sh.name}</strong> — ${sh.family}<br><br>${sh.description}`;
+  document.getElementById('dcColBk').innerHTML=(sh.colorComponents||[]).map(c=>{const g=(c.percentage/100*30).toFixed(2);return`<div class="cb-item"><div class="cb-sw" style="background:${c.hexApprox}"></div><div class="cb-info"><div class="cb-dye">${c.dye}</div><div class="cb-pct">${c.percentage}%</div><div class="cb-g">${g}g/kg · ${(g*dcWt).toFixed(1)}g</div></div></div>`;}).join('');
+  if(d.primaryColors)initRYBFromAI(d.primaryColors);
+  rerenderRecipe();
+  const wash=d.washing;
+  document.getElementById('dcWashDesc').innerHTML=`<strong>Stage: ${wash.currentStage}</strong><br><br>${wash.description}`;
+  document.getElementById('dcWashBar').innerHTML=(wash.stages||[]).map(s=>{const v=Math.round((100-s.L)*2.55*.6);return`<div class="wash-seg" style="background:rgb(${v},${Math.round(v*1.1)},${Math.round(v*1.5)})"></div>`;}).join('');
+  document.getElementById('dcWashGrid').innerHTML=(wash.stages||[]).map(s=>{const v=Math.round((100-s.L)*2.55*.6);const cur=s.name===wash.currentStage;return`<div class="ws-card${cur?' cur':''}"><div class="ws-dot" style="background:rgb(${v},${Math.round(v*1.1)},${Math.round(v*1.5)})"></div><div class="ws-name">${s.name}</div><div class="ws-eff">${s.effect}</div></div>`;}).join('');
+  if(d.softener){
+    document.getElementById('dcSoftDesc').innerHTML=`<strong>Shade Change:</strong> ${d.softener.shadeChange}<br><br>${d.softener.description}`;
+    document.getElementById('dcSoftGrid').innerHTML=(d.softener.softeners||[]).map(s=>`<div class="cond-c" style="min-width:150px"><div class="cond-l">${s.name}</div><div class="cond-v">${s.amount} ${s.unit}</div><div style="font-size:9px;color:var(--text2);margin-top:3px">${s.shadeEffect}</div></div>`).join('');
+  }
+  document.getElementById('dcRes').classList.add('on');
+  document.getElementById('dcScWt').textContent=dcWt;
+  document.getElementById('dcRecalc').classList.add('on');
+}
+function rerenderRecipe(){
+  if(!dcLast)return;
+  const rec=dcLast.recipe;
+  const badge=document.getElementById('dcDyeBadge');badge.textContent=rec.dyeSystem;badge.style.cssText=BADGE[rec.dyeSystem]||'';
+  document.getElementById('dcRecipeIntro').innerHTML=rec.intro;
+  document.getElementById('dcTotKg').textContent=dcWt;
+  document.getElementById('dcRecipeBody').innerHTML=(rec.chemicals||[]).map(c=>{
+    const pct=c.percentage??c.per1kg;
+    const totKg=(c.unit==='%'||c.unit==='% owf')?(pct/100*dcWt).toFixed(3):(pct*dcWt/1000).toFixed(3);
+    return`<tr><td><div class="chem-name">${c.name}</div><div class="chem-role">${c.role}</div></td><td><span class="amt-pct">${(c.unit==='%'||c.unit==='% owf')?pct+'%':'—'}</span></td><td><span class="amt-1kg">${pct} <span style="font-size:9px;color:var(--text2)">${c.unit}</span></span></td><td><span class="amt-tot">${totKg} <span style="font-size:9px;color:var(--text2)">KG</span></span></td><td><span style="font-family:var(--mono);font-size:9px;color:var(--text2)">${c.unit}</span></td></tr>`;
+  }).join('');
+  document.getElementById('dcCondsGrid').innerHTML=(rec.conditions||[]).map(p=>`<div class="cond-c"><div class="cond-l">${p.param}</div><div class="cond-v">${p.value}</div></div>`).join('');
+  document.getElementById('dcScWt').textContent=dcWt;
+}
+
+// ── COLOR CORRECTION ──
+function applyCC(){
+  if(!dcCCOrig)return;
+  const btn=document.getElementById('dcBtnCC');btn.disabled=true;btn.textContent='◈ CORRECTING...';
+  autoWB(dcCCOrig,corr=>{
+    const cv=document.getElementById('dcCCCanvas');cv.style.display='block';
+    const img=new Image();img.onload=()=>cv.getContext('2d').drawImage(img,0,0,88,62);img.src=corr;
+    dcB64=corr.split(',')[1];dcCCOrig=corr;
+    document.getElementById('dcPrevImg').src=corr;document.getElementById('dcCCOrig').src=corr;
+    extractColor(corr,col=>{dcDom=col;updateColorTags(col,'dcColorBar','dcColorTags');initRYBFromColor(col);});
+    document.getElementById('dcCCStat').innerHTML=`<div class="cc-badge"><span class="cc-dot2"></span>COLOR CAST REMOVED</div>`;
+    btn.textContent='◈ RE-CORRECT';btn.disabled=false;
+  });
+}
+function cmpCC(slot){
+  const orig=slot==='A'?origA:origB;
+  if(!orig){alert('Upload image first.');return;}
+  const btn=document.getElementById('btnCC'+slot);btn.disabled=true;btn.textContent='◈ CORRECTING...';
+  autoWB(orig,corr=>{
+    const imgEl=document.getElementById('cmpImg'+slot);imgEl.src=corr;
+    if(slot==='A'){imgA=corr.split(',')[1];origA=corr;}else{imgB=corr.split(',')[1];origB=corr;}
+    extractColor(corr,col=>{
+      if(slot==='A')colA=col;else colB=col;
+      const hex=toHex(col),lab=tolab(col);
+      document.getElementById('cmpBar'+slot).style.background=hex;
+      document.getElementById('cmpTags'+slot).innerHTML=`<span class="cmp-tag">HEX ${hex.toUpperCase()}</span><span class="cmp-tag">RGB ${col.r} ${col.g} ${col.b}</span><span class="cmp-tag">✓ CORRECTED</span>`;
+    });
+    btn.textContent='◈ CORRECTED ✓';btn.style.color='var(--green)';btn.style.borderColor='var(--green)';
+    setTimeout(()=>{btn.disabled=false;btn.textContent='◈ RE-CORRECT';btn.style.color='';btn.style.borderColor='';},2000);
+  });
+}
+function autoWB(src,cb){
+  const img=new Image();img.onload=()=>{
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+    const id=ctx.getImageData(0,0,c.width,c.height),d=id.data;
+    let rs=[],gs=[],bs=[];
+    for(let i=0;i<d.length;i+=4){rs.push(d[i]);gs.push(d[i+1]);bs.push(d[i+2]);}
+    rs.sort((a,b)=>a-b);gs.sort((a,b)=>a-b);bs.sort((a,b)=>a-b);
+    const p=Math.floor(rs.length*.98),t=Math.max(rs[p]||255,gs[p]||255,bs[p]||255);
+    const gR=t/(rs[p]||255),gG=t/(gs[p]||255),gB=t/(bs[p]||255);
+    for(let i=0;i<d.length;i+=4){d[i]=Math.min(255,d[i]*gR|0);d[i+1]=Math.min(255,d[i+1]*gG|0);d[i+2]=Math.min(255,d[i+2]*gB|0);}
+    ctx.putImageData(id,0,0);cb(c.toDataURL('image/jpeg',.95));
+  };img.src=src;
+}
+
+// ── COMPARE ──
+function handleCmp(file,slot){
+  if(!file||!file.type.startsWith('image/'))return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const src=e.target.result;
+    const imgEl=document.getElementById('cmpImg'+slot);
+    imgEl.src=src;imgEl.style.display='block';
+    // hide placeholder
+    imgEl.parentElement.querySelector('.dz-placeholder').style.display='none';
+    if(slot==='A'){imgA=src.split(',')[1];origA=src;colA=null;}
+    else{imgB=src.split(',')[1];origB=src;colB=null;}
+    document.getElementById('cmpPrv'+slot).classList.add('on');
+    document.getElementById('btnCC'+slot).disabled=false;
+    extractColor(src,col=>{
+      if(slot==='A')colA=col;else colB=col;
+      const hex=toHex(col),lab=tolab(col);
+      document.getElementById('cmpBar'+slot).style.background=hex;
+      document.getElementById('cmpTags'+slot).innerHTML=`<span class="cmp-tag">HEX ${hex.toUpperCase()}</span><span class="cmp-tag">RGB ${col.r} ${col.g} ${col.b}</span><span class="cmp-tag">L*${lab.L.toFixed(0)} a*${lab.a.toFixed(0)} b*${lab.b.toFixed(0)}</span>`;
+    });
+  };
+  r.readAsDataURL(file);
+}
+async function runCompare(){
+  if(!imgA||!imgB){showErr('cmpErr','Upload both swatch images.');return;}
+  if(!selCmpDye){showErr('cmpErr','Select a dye system.');return;}
+  hideErr('cmpErr');
+  cmpWt=parseFloat(document.getElementById('cmpWI').value)||10;
+  const btn=document.getElementById('cmpBtn');btn.disabled=true;btn.classList.add('loading');
+  document.getElementById('cmpSpin').style.display='flex';
+  document.getElementById('cmpRes').classList.remove('on');
+  const getCol=b64=>new Promise(res=>extractColor('data:image/jpeg;base64,'+b64,c=>res(c)));
+  const[lA,lB]=await Promise.all([getCol(imgA),getCol(imgB)]);
+  colA=lA;colB=lB;
+  const labA=tolab(colA),labB=tolab(colB),dn=DYE_NAMES[selCmpDye];
+  const de=deltaE(colA,colB);
+  const prompt=`Textile technologist. Compare swatches A→B.
+A: RGB(${colA.r},${colA.g},${colA.b}), L*=${labA.L.toFixed(1)} a*=${labA.a.toFixed(1)} b*=${labA.b.toFixed(1)}
+B: RGB(${colB.r},${colB.g},${colB.b}), L*=${labB.L.toFixed(1)} a*=${labB.a.toFixed(1)} b*=${labB.b.toFixed(1)}
+ΔE: ${de}, Dye: ${dn}, Weight: ${cmpWt}kg
+Return ONLY valid JSON:
+{"deltaE":${de},"differenceDescription":"2-3 sentences","shadeA":{"name":"name","description":"brief"},"shadeB":{"name":"name","description":"brief"},"adjustmentRecipe":{"dyeSystem":"${dn}","intro":"what to change","chemicals":[{"name":"Chem","amountA":2.0,"amountB":3.5,"unit":"g/L","role":"Role"}],"conditionChanges":[{"param":"Temperature","valueA":"55°C","valueB":"65°C","note":"reason"}]},"washingComparison":"2-3 sentences"}`;
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+      body:JSON.stringify({model:'meta-llama/llama-4-scout-17b-16e-instruct',max_tokens:2000,temperature:0.1,
+        messages:[{role:'user',content:[{type:'image_url',image_url:{url:`data:image/jpeg;base64,${imgA}`}},{type:'image_url',image_url:{url:`data:image/jpeg;base64,${imgB}`}},{type:'text',text:prompt}]}]})
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error?.message||'HTTP '+res.status);
+    const raw=data.choices?.[0]?.message?.content||'';
+    const s=raw.indexOf('{'),e2=raw.lastIndexOf('}');
+    if(s<0||e2<0)throw new Error('No JSON');
+    renderCompare(JSON.parse(raw.slice(s,e2+1)));
+  }catch(err){showErr('cmpErr','Failed: '+err.message);}
+  finally{btn.disabled=false;btn.classList.remove('loading');document.getElementById('cmpSpin').style.display='none';}
+}
+function renderCompare(d){
+  const de=parseFloat(d.deltaE),dc=de<2?'#4ade80':de<5?'#facc15':de<10?'#fb923c':'#f87171';
+  const dt=de<2?'Near identical':'de<5?\'Small difference\':de<10?\'Moderate difference\':\'Major reformulation'';
+  document.getElementById('deltaBanner').innerHTML=`<div class="de-main"><div class="de-lbl2">ΔE COLOR DIFFERENCE</div><div class="de-val" style="color:${dc}">${de}</div></div><div class="de-desc">${de<2?'Near identical — very minor adjustment needed':de<5?'Small visible difference — fine-tuning required':de<10?'Moderate difference — significant adjustment needed':'Large difference — major reformulation required'}<br><br>${d.differenceDescription}</div>`;
+  document.getElementById('cmpBodyA').innerHTML=`<strong>${d.shadeA.name}</strong><br>${d.shadeA.description}`;
+  document.getElementById('cmpBodyB').innerHTML=`<strong>${d.shadeB.name}</strong><br>${d.shadeB.description}`;
+  const rec=d.adjustmentRecipe;
+  const badge=document.getElementById('cmpDyeBadge');badge.textContent=rec.dyeSystem;badge.style.cssText=BADGE[rec.dyeSystem]||'';
+  document.getElementById('cmpRecipeIntro').innerHTML=rec.intro;
+  document.getElementById('cmpDiffBody').innerHTML=(rec.chemicals||[]).map(c=>{
+    const diff=(c.amountB-c.amountA).toFixed(2),cls=diff>0?'dp':diff<0?'dn':'dz',sign=diff>0?'+':'';
+    return`<div class="diff-row"><div class="diff-n">${c.name}<span>${c.role}</span></div><div class="va">${c.amountA}</div><div class="vb">${c.amountB}</div><div class="${cls}">${sign}${diff}</div><div class="du">${c.unit}</div></div>`;
+  }).join('');
+  document.getElementById('cmpCondsGrid').innerHTML=(rec.conditionChanges||[]).map(p=>`<div class="cond-c"><div class="cond-l">${p.param}</div><div style="font-family:var(--mono);font-size:10px;color:#7dd3fc;margin-bottom:2px">A: ${p.valueA}</div><div style="font-family:var(--mono);font-size:10px;color:#f9a8d4;margin-bottom:4px">B: ${p.valueB}</div><div style="font-size:9px;color:var(--text2)">${p.note}</div></div>`).join('');
+  document.getElementById('cmpWashDesc').innerHTML=d.washingComparison;
+  document.getElementById('cmpRes').classList.add('on');
+  document.getElementById('cmpRes').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── COLOR UTILS ──
+function extractColor(src,cb){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}cb({r:r/n|0,g:g/n|0,b:b/n|0});};img.src=src;}
+function toHex(c){return'#'+[c.r,c.g,c.b].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function tolab(c){let rn=c.r/255,gn=c.g/255,bn=c.b/255;rn=rn>.04045?Math.pow((rn+.055)/1.055,2.4):rn/12.92;gn=gn>.04045?Math.pow((gn+.055)/1.055,2.4):gn/12.92;bn=bn>.04045?Math.pow((bn+.055)/1.055,2.4):bn/12.92;let x=(rn*.4124+gn*.3576+bn*.1805)/.95047,y=rn*.2126+gn*.7152+bn*.0722,z=(rn*.0193+gn*.1192+bn*.9505)/1.08883;const f=t=>t>.008856?Math.pow(t,1/3):7.787*t+16/116;return{L:116*f(y)-16,a:500*(f(x/.95047)-f(y)),b:200*(f(y)-f(z))};}
+function deltaE(c1,c2){const l1=tolab(c1),l2=tolab(c2);return Math.sqrt((l1.L-l2.L)**2+(l1.a-l2.a)**2+(l1.b-l2.b)**2).toFixed(2);}
+
+// ── RYB MIXER ──
+function rybRGB(r,y,b,depth){const t=r+y+b||1,L=1-Math.min(1,depth/10)*.78;return{r:Math.min(255,((r/t*200+y/t*210+b/t*30)*L)|0),g:Math.min(255,((r/t*20+y/t*180+b/t*60)*L)|0),b:Math.min(255,((r/t*20+y/t*20+b/t*200)*L)|0)};}
+function toHex3(r,g,b){return'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('');}
+function updateRYB(){
+  const rP=+document.getElementById('slR').value,yP=+document.getElementById('slY').value,bP=+document.getElementById('slB').value;
+  const depth=+document.getElementById('slD').value;
+  const t=rP+yP+bP||1,rN=Math.round(rP/t*100),yN=Math.round(yP/t*100),bN=100-rN-yN;
+  const rO=(rN/100*depth).toFixed(2),yO=(yN/100*depth).toFixed(2),bO=(bN/100*depth).toFixed(2);
+  [['R',rN,rO],['Y',yN,yO],['B',bN,bO]].forEach(([l,p,o])=>{
+    document.getElementById('r'+l+'pct').textContent=p+'%';
+    document.getElementById('b'+l+'pct').textContent=p+'%';
+    document.getElementById('r'+l+'owf').textContent=o+'% owf';
+    const sz=45+p*.5,b2=document.getElementById('b'+l);b2.style.width=b2.style.height=sz+'px';
+  });
+  document.getElementById('rDpct').textContent=depth.toFixed(2)+'%';
+  document.getElementById('rDkg').textContent=(depth/100*dcWt*1000).toFixed(0)+'g';
+  const m=rybRGB(rN,yN,bN,depth),mh=toHex3(m.r,m.g,m.b);
+  document.getElementById('bMix').style.background=mh;
+  document.getElementById('mixSw').style.background=mh;
+  document.getElementById('mixHex').textContent=mh.toUpperCase();
+  document.getElementById('mixKg').textContent=(depth/100*dcWt*1000).toFixed(0)+'g';
+  if(dcDom){
+    const sL=tolab(dcDom),mL=tolab(m);
+    const de=Math.sqrt((sL.L-mL.L)**2+(sL.a-mL.a)**2+(sL.b-mL.b)**2).toFixed(1),deN=+de;
+    const dc=deN<2?'#4ade80':deN<5?'#facc15':deN<10?'#fb923c':'#f87171';
+    document.getElementById('deN').textContent=de;document.getElementById('deN').style.color=dc;
+    document.getElementById('deLbl').textContent=deN<2?'Excellent match!':deN<5?'Good match':deN<10?'Close — adjust more':'Far off';
+    document.getElementById('deBar').style.width=Math.max(0,100-deN*5)+'%';document.getElementById('deBar').style.background=dc;
+  }
+  const gPK=o=>(+o/100*1000).toFixed(1),tG=o=>(+o/100*dcWt*1000).toFixed(1);
+  document.getElementById('rybRows').innerHTML=
+    `<div style="display:grid;grid-template-columns:62px 1fr 1fr 1fr 1fr;gap:5px;padding:0 0 6px;border-bottom:1px solid rgba(0,170,255,.1);margin-bottom:5px;">${['COLOR','%MIX','%OWF','g/KG',`TOT(${dcWt}kg)`].map(h=>`<div style="font-family:var(--mono);font-size:7px;color:var(--text2)">${h}</div>`).join('')}</div>`+
+    [['RED',rN,rO,'#ff5533'],['YELLOW',yN,yO,'#ffcc00'],['BLUE',bN,bO,'#3355ff']].map(([l,p,o,c])=>
+      `<div style="display:grid;grid-template-columns:62px 1fr 1fr 1fr 1fr;gap:5px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(0,170,255,.06);">
+        <div style="display:flex;align-items:center;gap:5px;"><div style="width:8px;height:8px;border-radius:50%;background:${c}"></div><span style="font-family:var(--orb);font-size:10px;color:${c}">${l}</span></div>
+        <div style="text-align:center;font-family:var(--orb);font-size:15px;color:${c}">${p}<span style="font-size:9px">%</span></div>
+        <div style="text-align:center;font-family:var(--mono);font-size:10px;color:var(--gold)">${o}%</div>
+        <div style="text-align:center;font-family:var(--mono);font-size:10px;color:var(--bright)">${gPK(o)}g</div>
+        <div style="text-align:center;font-family:var(--orb);font-size:13px;color:var(--cyan)">${tG(o)}<span style="font-size:8px;color:var(--text2)">g</span></div>
+      </div>`).join('')+
+    `<div style="display:grid;grid-template-columns:62px 1fr 1fr 1fr 1fr;gap:5px;align-items:center;padding:6px 0;border-top:1px solid rgba(0,238,255,.15);margin-top:3px;">
+      <div style="font-family:var(--mono);font-size:7px;color:var(--text2)">TOTAL</div>
+      <div style="text-align:center;font-family:var(--orb);font-size:15px;color:var(--bright)">100<span style="font-size:9px">%</span></div>
+      <div style="text-align:center;font-family:var(--orb);font-size:13px;color:var(--cyan)">${depth.toFixed(2)}<span style="font-size:8px">%</span></div>
+      <div style="text-align:center;font-family:var(--mono);font-size:10px;color:var(--bright)">${(depth/100*1000).toFixed(1)}g</div>
+      <div style="text-align:center;font-family:var(--orb);font-size:13px;color:var(--gold)">${(depth/100*dcWt*1000).toFixed(1)}<span style="font-size:8px;color:var(--text2)">g</span></div>
+    </div>`;
+  document.getElementById('rybRec').classList.add('on');
+}
+function decompose(r,g,b){const rN=r/255,gN=g/255,bN=b/255,L=(Math.max(rN,gN,bN)+Math.min(rN,gN,bN))/2,d=Math.min(15,Math.max(.5,(1-L)*12));const rE=Math.max(0,rN*60-gN*20),yE=Math.max(0,(rN+gN)*30-bN*20),bE=Math.max(0,bN*60-rN*10),t=rE+yE+bE||1;return{r:Math.round(rE/t*100),y:Math.round(yE/t*100),b:100-Math.round(rE/t*100)-Math.round(yE/t*100),depth:d};}
+function initRYBFromColor(col){const v=decompose(col.r,col.g,col.b);document.getElementById('slR').value=v.r;document.getElementById('slY').value=v.y;document.getElementById('slB').value=v.b;document.getElementById('slD').value=v.depth;updateRYB();}
+function initRYBFromAI(pc){document.getElementById('slR').value=pc.red?.percentage||0;document.getElementById('slY').value=pc.yellow?.percentage||0;document.getElementById('slB').value=pc.blue?.percentage||0;document.getElementById('slD').value=pc.totalOwf||3;updateRYB();}
+function autoMatch(){if(!dcDom){alert('Upload a swatch image first.');return;}initRYBFromColor(dcDom);}
+
+// ── HELPERS ──
+function show(id,src){const e=document.getElementById(id);if(src)e.src=src;e.style.display='block';}
+function hide(id){document.getElementById(id).style.display='none';}
+function showErr(id,m){const e=document.getElementById(id);e.textContent='⚠ '+m;e.classList.add('on');}
+function hideErr(id){document.getElementById(id).classList.remove('on');}
+
+// ── INIT ──
+updateRYB();
+</script>
+</body>
+</html>
